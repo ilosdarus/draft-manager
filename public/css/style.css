@@ -740,6 +740,11 @@ html, body {
   transition: var(--transition-fast);
   animation: slideUp 200ms ease;
   position: relative;
+  z-index: 1;
+}
+
+.text-card.has-open-picker {
+  z-index: 100;
 }
 
 .text-card.color-low-1 { background: var(--color-low-sat-1); border-color: #fbcfe8; }
