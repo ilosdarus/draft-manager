@@ -129,7 +129,7 @@
         <p id="confirm-message">确定要删除此项吗？此操作无法撤销。</p>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">取消</button>
+        <button class="btn btn-secondary" id="confirm-cancel-btn" onclick="closeModal('confirm-modal')">取消</button>
         <button class="btn btn-danger" id="confirm-button">确认删除</button>
       </div>
     </div>
@@ -144,6 +144,26 @@
       </div>
       <div class="modal-body modal-image-body">
         <img id="image-preview-img" src="" alt="Preview">
+      </div>
+    </div>
+  </div>
+
+  <!-- 重命名模态框 -->
+  <div id="rename-modal" class="modal">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h2 id="rename-title">重命名</h2>
+        <button class="modal-close" onclick="closeModal('rename-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="rename-input">新名称</label>
+          <input type="text" id="rename-input" placeholder="输入新名称..." autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('rename-modal')">取消</button>
+        <button class="btn btn-primary" id="rename-confirm-btn">确认</button>
       </div>
     </div>
   </div>
