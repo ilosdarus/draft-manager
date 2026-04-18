@@ -4,6 +4,7 @@ let currentProject = null;
 let panes = [];
 let hasUnsavedChanges = false;
 let confirmCallback = null;
+let renameCallback = null;
 
 const COLORS = {
   low: [
@@ -38,6 +39,21 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('project-name-input').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') {
       createProject();
+    }
+  });
+  
+  document.getElementById('rename-confirm-btn').addEventListener('click', () => {
+    const newName = document.getElementById('rename-input').value.trim();
+    if (newName && renameCallback) {
+      renameCallback(newName);
+      renameCallback = null;
+    }
+    closeModal('rename-modal');
+  });
+  
+  document.getElementById('rename-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      document.getElementById('rename-confirm-btn').click();
     }
   });
 });
@@ -235,6 +251,10 @@ async function checkUnsavedAndBack() {
       '您有未保存的更改。确定要返回项目列表吗？未保存的更改将会丢失。',
       () => {
         showProjectList();
+      },
+      {
+        confirmText: '放弃更改',
+        cancelText: '继续编辑'
       }
     );
   } else {
@@ -378,6 +398,100 @@ function renderPanes() {
   panes.forEach(pane => {
     setupPaneInteractions(pane.id);
   });
+  
+  setupPaneDragSorting();
+}
+
+let draggedPaneId = null;
+let dragOverPaneId = null;
+
+function setupPaneDragSorting() {
+  const allPanes = document.querySelectorAll('.pane');
+  
+  allPanes.forEach(pane => {
+    const paneId = pane.dataset.paneId;
+    const header = pane.querySelector('.pane-header');
+    
+    header.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.pane-btn') || e.target.closest('.resize-handle')) {
+        return;
+      }
+    });
+    
+    pane.addEventListener('dragstart', (e) => {
+      if (e.target.closest('.resize-handle') || 
+          e.target.closest('button') || 
+          e.target.closest('input') || 
+          e.target.closest('textarea')) {
+        e.preventDefault();
+        return;
+      }
+      
+      draggedPaneId = paneId;
+      pane.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', paneId);
+    });
+    
+    pane.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      if (draggedPaneId && draggedPaneId !== paneId) {
+        dragOverPaneId = paneId;
+        pane.classList.add('drag-over');
+      }
+    });
+    
+    pane.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+    
+    pane.addEventListener('dragleave', (e) => {
+      const rect = pane.getBoundingClientRect();
+      const x = e.clientX;
+      const y = e.clientY;
+      
+      if (x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) {
+        pane.classList.remove('drag-over');
+        if (dragOverPaneId === paneId) {
+          dragOverPaneId = null;
+        }
+      }
+    });
+    
+    pane.addEventListener('drop', (e) => {
+      e.preventDefault();
+      pane.classList.remove('drag-over');
+      
+      if (draggedPaneId && draggedPaneId !== paneId) {
+        swapPanes(draggedPaneId, paneId);
+      }
+      
+      dragOverPaneId = null;
+    });
+    
+    pane.addEventListener('dragend', () => {
+      pane.classList.remove('dragging');
+      document.querySelectorAll('.pane.drag-over').forEach(p => {
+        p.classList.remove('drag-over');
+      });
+      draggedPaneId = null;
+      dragOverPaneId = null;
+    });
+  });
+}
+
+function swapPanes(paneId1, paneId2) {
+  const index1 = panes.findIndex(p => p.id === paneId1);
+  const index2 = panes.findIndex(p => p.id === paneId2);
+  
+  if (index1 !== -1 && index2 !== -1 && index1 !== index2) {
+    const [pane1] = panes.splice(index1, 1);
+    panes.splice(index2, 0, pane1);
+    
+    markUnsaved();
+    renderPanes();
+  }
 }
 
 function renderPane(pane) {
@@ -402,7 +516,8 @@ function renderPane(pane) {
   }[pane.type];
   
   return `
-    <div class="pane" id="pane-${pane.id}" style="width: ${pane.width}px;">
+    <div class="pane" id="pane-${pane.id}" style="width: ${pane.width}px;" 
+         draggable="true" data-pane-id="${pane.id}">
       <div class="resize-handle" data-pane-id="${pane.id}"></div>
       <div class="pane-header">
         <div class="pane-title">
@@ -698,18 +813,33 @@ function previewImage(paneId, imageId) {
   document.getElementById('image-preview-modal').classList.add('active');
 }
 
+function showRenameModal(title, currentName, callback) {
+  document.getElementById('rename-title').textContent = title;
+  document.getElementById('rename-input').value = currentName;
+  renameCallback = callback;
+  
+  document.getElementById('rename-modal').classList.add('active');
+  
+  setTimeout(() => {
+    const input = document.getElementById('rename-input');
+    input.focus();
+    input.select();
+  }, 100);
+}
+
 function renameImage(paneId, imageId) {
   const pane = panes.find(p => p.id === paneId);
   const image = pane?.data.images?.find(i => i.id === imageId);
   
   if (!image) return;
   
-  const newName = prompt('输入新名称:', image.name);
-  if (newName && newName.trim() && newName !== image.name) {
-    image.name = newName.trim();
-    markUnsaved();
-    renderPanes();
-  }
+  showRenameModal('重命名图片', image.name, (newName) => {
+    if (newName && newName !== image.name) {
+      image.name = newName;
+      markUnsaved();
+      renderPanes();
+    }
+  });
 }
 
 function deleteImage(paneId, imageId) {
@@ -900,12 +1030,13 @@ function renameFile(paneId, fileId) {
   
   if (!file) return;
   
-  const newName = prompt('输入新名称:', file.name);
-  if (newName && newName.trim() && newName !== file.name) {
-    file.name = newName.trim();
-    markUnsaved();
-    renderPanes();
-  }
+  showRenameModal('重命名文件', file.name, (newName) => {
+    if (newName && newName !== file.name) {
+      file.name = newName;
+      markUnsaved();
+      renderPanes();
+    }
+  });
 }
 
 async function duplicateFile(paneId, fileId) {
@@ -991,13 +1122,18 @@ function closeModal(modalId) {
   document.getElementById(modalId).classList.remove('active');
 }
 
-function showConfirm(title, message, callback) {
+function showConfirm(title, message, callback, options = {}) {
   document.getElementById('confirm-title').textContent = title;
   document.getElementById('confirm-message').textContent = message;
   confirmCallback = callback;
   
-  const btn = document.getElementById('confirm-button');
-  btn.onclick = () => {
+  const confirmBtn = document.getElementById('confirm-button');
+  const cancelBtn = document.getElementById('confirm-cancel-btn');
+  
+  confirmBtn.textContent = options.confirmText || '确认删除';
+  cancelBtn.textContent = options.cancelText || '取消';
+  
+  confirmBtn.onclick = () => {
     closeModal('confirm-modal');
     if (confirmCallback) {
       confirmCallback();

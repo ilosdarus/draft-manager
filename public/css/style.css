@@ -328,9 +328,12 @@ html, body {
 
 /* 项目详情视图 */
 #project-detail-view {
-  display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+#project-detail-view.active {
+  display: flex;
 }
 
 .project-header {
@@ -423,13 +426,18 @@ html, body {
   background: var(--primary);
   color: white;
   cursor: pointer;
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   font-size: 24px;
   box-shadow: var(--shadow-lg);
   transition: var(--transition);
   z-index: 50;
+}
+
+#project-detail-view.active .add-pane-btn {
+  display: flex;
+  animation: scaleIn 200ms ease;
 }
 
 .add-pane-btn:hover {
@@ -677,23 +685,25 @@ html, body {
 }
 
 .image-action-btn {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border: none;
   border-radius: var(--radius-sm);
-  background: rgba(255,255,255,0.2);
+  background: rgba(30, 41, 59, 0.8);
   color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  backdrop-filter: blur(4px);
+  font-size: 14px;
   transition: var(--transition-fast);
+  border: 1px solid rgba(255,255,255,0.1);
 }
 
 .image-action-btn:hover {
-  background: rgba(255,255,255,0.3);
+  background: rgba(99, 102, 241, 0.9);
+  border-color: rgba(255,255,255,0.2);
+  transform: scale(1.05);
 }
 
 /* 文本窗格 */
@@ -792,11 +802,12 @@ html, body {
   background: var(--bg-primary);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px;
-  box-shadow: var(--shadow-lg);
-  z-index: 20;
+  padding: 16px;
+  box-shadow: var(--shadow-xl);
+  z-index: 1000;
   display: none;
   margin-top: 4px;
+  min-width: 240px;
 }
 
 .color-picker-dropdown.show {
@@ -807,16 +818,17 @@ html, body {
 .color-section-title {
   font-size: 11px;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .color-options {
   display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
 }
 
 .color-options:last-child {
