@@ -32,6 +32,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!e.target.closest('.color-picker-trigger') && !e.target.closest('.color-picker-dropdown')) {
       document.querySelectorAll('.color-picker-dropdown.show').forEach(el => {
         el.classList.remove('show');
+        const cardEl = el.closest('.text-card');
+        if (cardEl) cardEl.classList.remove('has-open-picker');
       });
     }
   });
@@ -943,12 +945,24 @@ function finishCardTitleEdit(paneId, cardId) {
 
 function toggleColorPicker(paneId, cardId) {
   const picker = document.getElementById(`color-picker-${paneId}-${cardId}`);
+  const currentCard = document.querySelector(`[data-pane-id="${paneId}"][data-card-id="${cardId}"]`);
+  const isOpening = !picker.classList.contains('show');
   
   document.querySelectorAll('.color-picker-dropdown.show').forEach(el => {
-    if (el !== picker) el.classList.remove('show');
+    if (el !== picker) {
+      el.classList.remove('show');
+      const cardEl = el.closest('.text-card');
+      if (cardEl) cardEl.classList.remove('has-open-picker');
+    }
   });
   
-  picker.classList.toggle('show');
+  if (isOpening) {
+    picker.classList.add('show');
+    if (currentCard) currentCard.classList.add('has-open-picker');
+  } else {
+    picker.classList.remove('show');
+    if (currentCard) currentCard.classList.remove('has-open-picker');
+  }
 }
 
 function selectCardColor(paneId, cardId, color) {
