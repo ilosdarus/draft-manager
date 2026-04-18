@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Draft Manager - 项目管理工具</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="light-theme">
+  <div id="app">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <a href="#" class="logo" onclick="showProjectList()">
+          <span class="logo-icon">📋</span>
+          <span class="logo-text">Draft Manager</span>
+        </a>
+        <div class="nav-actions" id="nav-actions">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main id="main-content">
+      <!-- 项目列表视图 -->
+      <div id="project-list-view" class="view active">
+        <div class="projects-container">
+          <div class="projects-header">
+            <h1 class="page-title">我的项目</h1>
+            <button class="btn btn-primary" onclick="openCreateProjectModal()">
+              <span class="btn-icon">+</span>
+              <span>新建项目</span>
+            </button>
+          </div>
+          
+          <div id="projects-grid" class="projects-grid">
+            <!-- 项目卡片动态填充 -->
+            <div class="empty-state">
+              <div class="empty-icon">📁</div>
+              <h3>还没有项目</h3>
+              <p>创建你的第一个项目开始吧</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 项目详情视图 -->
+      <div id="project-detail-view" class="view">
+        <div class="project-header" id="project-header">
+          <!-- 动态填充 -->
+        </div>
+        
+        <div class="panes-container" id="panes-container">
+          <!-- 窗格动态填充 -->
+        </div>
+        
+        <button class="add-pane-btn" onclick="openAddPaneModal()">
+          <span class="btn-icon">+</span>
+          <span>添加窗格</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- 创建项目模态框 -->
+  <div id="create-project-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>新建项目</h2>
+        <button class="modal-close" onclick="closeModal('create-project-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="project-name-input">项目名称</label>
+          <input type="text" id="project-name-input" placeholder="输入项目名称..." autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('create-project-modal')">取消</button>
+        <button class="btn btn-primary" onclick="createProject()">创建</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加窗格模态框 -->
+  <div id="add-pane-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>添加窗格</h2>
+        <button class="modal-close" onclick="closeModal('add-pane-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="pane-types">
+          <div class="pane-type-card" onclick="addPane('image')">
+            <div class="pane-type-icon">🖼️</div>
+            <div class="pane-type-info">
+              <h3>图片窗格</h3>
+              <p>上传、查看和管理图片文件</p>
+            </div>
+          </div>
+          <div class="pane-type-card" onclick="addPane('text')">
+            <div class="pane-type-icon">📝</div>
+            <div class="pane-type-info">
+              <h3>文本窗格</h3>
+              <p>创建文本便签，支持颜色标记</p>
+            </div>
+          </div>
+          <div class="pane-type-card" onclick="addPane('file')">
+            <div class="pane-type-icon">📄</div>
+            <div class="pane-type-info">
+              <h3>文件窗格</h3>
+              <p>临时存放各种文件，支持打开和下载</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除模态框 -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <h2 id="confirm-title">确认删除</h2>
+        <button class="modal-close" onclick="closeModal('confirm-modal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">确定要删除此项吗？此操作无法撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('confirm-modal')">取消</button>
+        <button class="btn btn-danger" id="confirm-button">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图片预览模态框 -->
+  <div id="image-preview-modal" class="modal modal-image">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="image-preview-title">图片预览</h2>
+        <button class="modal-close" onclick="closeModal('image-preview-modal')">&times;</button>
+      </div>
+      <div class="modal-body modal-image-body">
+        <img id="image-preview-img" src="" alt="Preview">
+      </div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

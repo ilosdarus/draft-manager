@@ -1,0 +1,25 @@
+{
+  "name": "draft-manager",
+  "version": "1.0.0",
+  "description": "A modern project management tool with drag-and-drop panels",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^9.0.0",
+    "cors": "^2.8.5",
+    "fs-extra": "^11.1.1"
+  },
+  "keywords": [
+    "project",
+    "manager",
+    "saas",
+    "tool"
+  ],
+  "author": "",
+  "license": "MIT"
+}
